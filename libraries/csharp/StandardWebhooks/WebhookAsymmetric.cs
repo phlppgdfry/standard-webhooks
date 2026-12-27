@@ -124,26 +124,28 @@ namespace StandardWebhooks
                 nameof(publicKey));
         }
 
-        private static byte[] ParsePublicKey(string key)
+        private static byte[] ParsePublicKey(string publicKey)
         {
-            if (String.IsNullOrEmpty(key) || !key.StartsWith(PUBLIC_KEY_PREFIX, StringComparison.Ordinal))
+            if (publicKey == null || !publicKey.StartsWith(PUBLIC_KEY_PREFIX, StringComparison.Ordinal))
             {
-                throw new ArgumentException("Invalid webhook public key", nameof(key));
+                throw new ArgumentException($"Webhook public key must start with {PUBLIC_KEY_PREFIX}", "publicKeys");
             }
-            byte[] decoded;
+
+            byte[] key;
             try
             {
-                decoded = Convert.FromBase64String(key.Substring(PUBLIC_KEY_PREFIX.Length));
+                key = Convert.FromBase64String(publicKey.Substring(PUBLIC_KEY_PREFIX.Length));
             }
-            catch (FormatException)
+            catch (FormatException e)
             {
-                throw new ArgumentException("Invalid webhook public key", nameof(key));
+                throw new ArgumentException("Webhook public key must be base64 encoded", "publicKeys", e);
             }
-            if (decoded.Length != Ed25519PublicKeyParameters.KeySize)
+
+            if (key.Length != Ed25519PublicKeyParameters.KeySize)
             {
-                throw new ArgumentException("Invalid webhook public key", nameof(key));
+                throw new ArgumentException($"Webhook public key must be {Ed25519PublicKeyParameters.KeySize} bytes", "publicKeys");
             }
-            return decoded;
+            return key;
         }
 
         public void Verify(string payload, WebHeaderCollection headers)

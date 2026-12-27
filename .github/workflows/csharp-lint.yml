@@ -39,5 +39,3 @@ jobs:
         run: |
           dotnet test
         working-directory: libraries/csharp
-
-</Project>
